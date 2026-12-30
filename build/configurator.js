@@ -446,16 +446,25 @@ class CmgoConfigurator extends HTMLElement {
     this.#layoutEditor();
   }
 
+  /** The exact style being ordered. Several styles share one customiser product (every regular
+   *  tee opens tee-classic), so the product id alone cannot say which garment to print on.
+   *  The style comes from the conveyor pick when there is one. */
+  #style() {
+    const pid = this.getAttribute('product-id'), sel = globalThis.__CMGO_SELECTED;
+    const picked = sel && sel.productId === pid;
+    return {
+      ref: String((picked && sel.ref) || PRICING.defaultRef[pid] || ''),
+      name: String((picked && sel.style) || this.#product.name),
+    };
+  }
+
   /** Live estimate (see pricing.js): the garment with one print included, a price for each
-   *  extra print, and the quantity discount. The style comes from the conveyor pick when there is one. */
+   *  extra print, and the quantity discount. */
   #paintEstimate() {
     const el = this.shadowRoot.querySelector('[data-est]'); if (!el || !this.#product) return;
-    const p = this.#product, pid = this.getAttribute('product-id');
+    const p = this.#product;
     const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const sel = globalThis.__CMGO_SELECTED;
-    const picked = sel && sel.productId === pid;
-    const ref = picked && sel.ref ? sel.ref : PRICING.defaultRef[pid];
-    const style = picked && sel.style ? sel.style : p.name;
+    const { ref, name: style } = this.#style();
     const money = (n) => `$${n.toFixed(2)}`;
     const areas = p.printAreas.filter((a) => this.#placements.has(a.id));
     const qty = Object.values(this.#sizes).reduce((a, b) => a + b, 0);
@@ -1330,9 +1339,16 @@ class CmgoConfigurator extends HTMLElement {
     let previewDataUrl = '';
     try { previewDataUrl = mv.toDataURL('image/png'); } catch { /* preview is optional */ }
 
+    const garment = this.#style();
+    const qty = Object.values(this.#sizes).reduce((a, b) => a + b, 0);
+    const est = estimate(garment.ref, [...this.#placements.keys()], qty);
+
     const payload = {
       contractVersion: 1,
       productId: this.#product.id,
+      garment,                                   // the exact style: { ref: '5080', name: 'Heavy Tee' }
+      // The price the customer was shown, or null when the style has none on file.
+      estimate: est ? { currency: PRICING.currency, each: est.each, total: est.total, qty } : null,
       colour: { name: this.#colour.name, hex: this.#colour.hex },
       sizes: { ...this.#sizes },
       placements: [...this.#placements].map(([id, pl]) => {
