@@ -907,6 +907,16 @@ class CmgoConfigurator extends HTMLElement {
       g.strokeStyle = dark ? 'rgba(255,255,255,.30)' : 'rgba(0,0,0,.30)';
       g.lineWidth = 1.25;
       g.stroke();
+      // What is already sewn on this piece (reflective tape, pockets), so it is clear why the
+      // print area sits where it does.
+      for (const mk of pc.marks ?? []) {
+        g.beginPath();
+        mk.poly.forEach(([x, y], i) => (i ? g.lineTo(x * s, y * s) : g.moveTo(x * s, y * s)));
+        g.closePath();
+        if (mk.kind !== 'line') { g.fillStyle = mk.kind === 'tape' ? '#c9ccd0' : '#1b2238'; g.fill(); }
+        g.strokeStyle = 'rgba(0,0,0,.28)';
+        g.stroke();
+      }
       let cx = 0, maxY = -Infinity;
       for (const [x, y] of out) { cx += x; if (y > maxY) maxY = y; }
       cx /= out.length;
@@ -1197,7 +1207,10 @@ class CmgoConfigurator extends HTMLElement {
     if (!mv.model) return;
     const lin = hexToLinear(this.#colour.hex);
     const print = this.#printMaterials;
+    // Navy panels and reflective tape keep the colour they are made in, whatever the garment colour.
+    const fixed = new Set(this.#product.fixedMaterials ?? []);
     for (const m of mv.model.materials) {
+      if (fixed.has(m.name)) continue;
       m.pbrMetallicRoughness.baseColorTexture.setTexture(null);
       if (print.has(m.name)) {
         // invisible until artwork arrives

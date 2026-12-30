@@ -32,6 +32,8 @@ export const PRICING = {
   defaultRef: {
     'tee-classic': '5026', 'tee-staple-5001': '5001', 'hoodie-heavy': '5146', 'hoodie-5146': '5146',
     'tank-crop': '4035', 'tank-reg': '5025', 'cap-sixpanel': '1130', 'tote-1001': '1001',
+    'tank-barnard-5025': '5025', 'crew-heavy-5145': '5145', 'crew-wos-relax-4160': '4160', 'apron-carrie-1082': '1082',
+    'polo-hivis-6hvnc': '6HVNC', 'vest-hivis-6dnsz': '6DNSZ', 'shirt-hivis-bs6896': 'BS6896',
   },
 };
 

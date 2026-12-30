@@ -39,7 +39,11 @@ const PRODUCT_FOR = (cut) =>
 
 /** Styles with their own pattern customiser, by AS Colour code. Several styles share one belt
  *  mesh (the 5146 rides on the 5161's hoodie), so the cut alone cannot say which pattern to open. */
-const PRODUCT_BY_REF = { '5001': 'tee-staple-5001', '5146': 'hoodie-5146', '1001': 'tote-1001' };
+const PRODUCT_BY_REF = {
+  '5001': 'tee-staple-5001', '5146': 'hoodie-5146', '1001': 'tote-1001',
+  '5025': 'tank-barnard-5025', '5145': 'crew-heavy-5145', '4160': 'crew-wos-relax-4160', '1082': 'apron-carrie-1082',
+  '6HVNC': 'polo-hivis-6hvnc', '6DNSZ': 'vest-hivis-6dnsz', 'BS6896': 'shirt-hivis-bs6896',
+};
 const productFor = (it) => PRODUCT_BY_REF[String(it.ref ?? '')] ?? PRODUCT_FOR(it.cut);
 
 const HANGER = { wood: 'Wood hanger', black: 'Black hanger', hook: 'Black hook' };
